@@ -7,6 +7,7 @@
 // =====================================================================
 
 using HRsystem.Data;                    // gives us ApplicationDbContext
+using HRsystem.Middlewares;
 using Microsoft.EntityFrameworkCore;    // gives us UseSqlServer(...)
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,12 +55,16 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();      // creates the API description (JSON)
     app.UseSwaggerUI();    // creates the test page -> https://localhost:7149/swagger
 }
+app.UseMiddleware<RequestTimeMiddleware>();
 
 // If someone uses http://, send them to https:// (secure).
 app.UseHttpsRedirection();
 
 // Checks permissions ([Authorize]). We don't use it yet, but it's ready.
 app.UseAuthorization();
+
+app.UseMiddleware<RatelimitingMiddleware>();
+
 
 // Connects the URLs (api/Products, ...) to the controller methods.
 app.MapControllers();
